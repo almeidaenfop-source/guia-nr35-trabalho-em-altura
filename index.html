@@ -174,13 +174,41 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
   .tblwrap td:last-child{border-bottom:0}
   .tblwrap td::before{content:attr(data-label);display:block;color:var(--gold2);font-weight:800;font-size:.88rem;letter-spacing:.03em;text-transform:uppercase;margin-bottom:3px}
   .tblwrap td:first-child{font-size:1.12rem;padding-top:13px}
-  .tblwrap td:first-child::before{display:none}
+  /* rótulo visível também na 1ª coluna */
   .kititem,.flowstep,.decide,.quiz .opt{padding:16px;font-size:1.02rem}
   .numgrid{grid-template-columns:1fr 1fr}
   figure img{border-radius:12px}
   figcaption{font-size:1rem;line-height:1.55}
 }
 @media(max-width:380px){.numgrid{grid-template-columns:1fr}.tab{flex:1 1 100%}}
+/* Audiobook capítulo por capítulo */
+.audiobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+.audiobar audio{display:none}
+.audiobtn{flex:1 1 260px;min-height:60px;border:0;border-radius:14px;padding:14px 20px;font-weight:900;font-size:1.12rem;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a05;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.audiobtn:active{transform:translateY(1px)}
+.audiostatus{color:var(--gold2);font-weight:800;font-size:.98rem}
+.audiostatus:not(:empty){flex:1 1 100%}
+.audiostatus.error{color:#ffd7da;background:rgba(192,39,45,.22);border:2px solid var(--red2);border-radius:12px;padding:12px 14px;font-size:1.02rem;line-height:1.45}
+section.ch.audio-playing{border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(220,186,122,.25)}
+section.ch.audio-paused{border:3px solid var(--warn)}
+#audioPlayer{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(10,16,30,.97);border-top:3px solid var(--gold);padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:none}
+#audioPlayer.on{display:block}
+.ap-in{max-width:980px;margin:0 auto}
+.ap-title{font-weight:900;color:#fff;font-size:1.05rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-sub{color:var(--mut);font-size:.92rem;margin:2px 0 8px}
+.ap-prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 10px}
+.ap-prog i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.ap-row{display:flex;gap:8px;flex-wrap:wrap}
+.ap-row button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--txt);font-weight:900;font-size:1rem;padding:10px 14px;flex:1 1 auto}
+.ap-row button.main{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a05;border-color:var(--gold);flex:2 1 150px;font-size:1.08rem}
+.ap-row button[aria-pressed="true"]{background:var(--gold);color:#231a05;border-color:var(--gold)}
+.ap-speed{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ap-speed span{color:var(--mut);font-weight:800;font-size:.95rem}
+.ap-speed button{min-height:48px;min-width:64px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-weight:900;padding:8px 10px;flex:1 1 64px}
+.ap-speed button[aria-pressed="true"]{background:var(--gold);color:#231a05;border-color:var(--gold)}
+body.audio-open{padding-bottom:300px}
+@media(max-width:640px){body.audio-open{padding-bottom:340px}.audiobtn{font-size:1.08rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -233,18 +261,18 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     <h2>Requisitos, cargas horárias e periodicidades</h2>
     <div class="tblwrap"><table>
       <tr><th>Exigência</th><th>Quem / o quê</th><th>Carga ou conteúdo mínimo</th><th>Periodicidade / validade</th></tr>
-      <tr><td><strong>Autorização formal</strong></td><td>Cada trabalhador, pela organização</td><td>Considera atividades, capacitação e aptidão clínica; registrada nos documentos funcionais, com sistema de identificação da abrangência</td><td>Pressupõe trabalhador capacitado e apto</td></tr>
-      <tr><td><strong>Treinamento inicial</strong></td><td>Todo trabalhador em altura</td><td>Mínimo de <strong>8 h</strong>, teórico e prático, presencial; 7 temas obrigatórios (ver Educacional)</td><td>Antes de iniciar a atividade</td></tr>
-      <tr><td><strong>Treinamento periódico</strong></td><td>Quem já atua em altura</td><td>Mínimo de <strong>8 h</strong>, conteúdo definido pelo empregador, presencial</td><td>A cada <strong>2 anos</strong></td></tr>
-      <tr><td><strong>Treinamento eventual</strong></td><td>Conforme as situações da norma geral de capacitação</td><td>Presencial, como os demais treinamentos da NR-35</td><td>Quando ocorrer a situação prevista</td></tr>
-      <tr><td><strong>Instrutores</strong></td><td>Comprovada proficiência no assunto</td><td>Sob responsabilidade de profissional qualificado ou legalmente habilitado em segurança do trabalho</td><td>—</td></tr>
-      <tr><td><strong>Aptidão clínica</strong></td><td>Avaliação de saúde ocupacional</td><td>Considera patologias que possam originar mal súbito e queda, e fatores psicossociais; aptidão consignada no atestado de saúde ocupacional</td><td>Conforme o programa de saúde ocupacional</td></tr>
-      <tr><td><strong>Análise de risco (AR)</strong></td><td>Antes de todo trabalho em altura</td><td>13 frentes mínimas de avaliação (ver Educacional); na atividade rotineira pode estar no procedimento operacional</td><td>A cada tarefa / revisão do procedimento</td></tr>
-      <tr><td><strong>Permissão de trabalho (PT)</strong></td><td>Atividades não rotineiras</td><td>Requisitos mínimos, medidas da AR e relação de todos os envolvidos; acessível no local</td><td>Limitada à duração da atividade, ao turno ou à jornada; revalidável sem mudança de condições ou equipe</td></tr>
-      <tr><td><strong>Inspeção do sistema individual</strong></td><td>Inicial, rotineira e periódica</td><td>Conforme fabricante/projetista; recusar elementos com defeito ou deformação</td><td>Rotineira antes de cada trabalho; periódica no mínimo a cada <strong>12 meses</strong></td></tr>
-      <tr><td><strong>Inspeção do sistema de ancoragem</strong></td><td>Inicial e periódica</td><td>Após instalação, alteração ou mudança de local; periódica conforme procedimento operacional</td><td>Periódica com intervalo máximo de <strong>12 meses</strong></td></tr>
-      <tr><td><strong>Cordas e equipamentos (acesso por cordas)</strong></td><td>Inspeção antes do uso e periódica</td><td>Registro na aquisição, nas periódicas e nas recusas</td><td>Periódica mínima a cada <strong>6 meses</strong></td></tr>
-      <tr><td><strong>Documentação</strong></td><td>Organização e arquivamento</td><td>Documentos previstos na norma</td><td>Mínimo de <strong>5 anos</strong></td></tr>
+      <tr><td data-label="Exigência"><strong>Autorização formal</strong></td><td data-label="Quem / o quê">Cada trabalhador, pela organização</td><td data-label="Carga ou conteúdo mínimo">Considera atividades, capacitação e aptidão clínica; registrada nos documentos funcionais, com sistema de identificação da abrangência</td><td data-label="Periodicidade / validade">Pressupõe trabalhador capacitado e apto</td></tr>
+      <tr><td data-label="Exigência"><strong>Treinamento inicial</strong></td><td data-label="Quem / o quê">Todo trabalhador em altura</td><td data-label="Carga ou conteúdo mínimo">Mínimo de <strong>8 h</strong>, teórico e prático, presencial; 7 temas obrigatórios (ver Educacional)</td><td data-label="Periodicidade / validade">Antes de iniciar a atividade</td></tr>
+      <tr><td data-label="Exigência"><strong>Treinamento periódico</strong></td><td data-label="Quem / o quê">Quem já atua em altura</td><td data-label="Carga ou conteúdo mínimo">Mínimo de <strong>8 h</strong>, conteúdo definido pelo empregador, presencial</td><td data-label="Periodicidade / validade">A cada <strong>2 anos</strong></td></tr>
+      <tr><td data-label="Exigência"><strong>Treinamento eventual</strong></td><td data-label="Quem / o quê">Conforme as situações da norma geral de capacitação</td><td data-label="Carga ou conteúdo mínimo">Presencial, como os demais treinamentos da NR-35</td><td data-label="Periodicidade / validade">Quando ocorrer a situação prevista</td></tr>
+      <tr><td data-label="Exigência"><strong>Instrutores</strong></td><td data-label="Quem / o quê">Comprovada proficiência no assunto</td><td data-label="Carga ou conteúdo mínimo">Sob responsabilidade de profissional qualificado ou legalmente habilitado em segurança do trabalho</td><td data-label="Periodicidade / validade">—</td></tr>
+      <tr><td data-label="Exigência"><strong>Aptidão clínica</strong></td><td data-label="Quem / o quê">Avaliação de saúde ocupacional</td><td data-label="Carga ou conteúdo mínimo">Considera patologias que possam originar mal súbito e queda, e fatores psicossociais; aptidão consignada no atestado de saúde ocupacional</td><td data-label="Periodicidade / validade">Conforme o programa de saúde ocupacional</td></tr>
+      <tr><td data-label="Exigência"><strong>Análise de risco (AR)</strong></td><td data-label="Quem / o quê">Antes de todo trabalho em altura</td><td data-label="Carga ou conteúdo mínimo">13 frentes mínimas de avaliação (ver Educacional); na atividade rotineira pode estar no procedimento operacional</td><td data-label="Periodicidade / validade">A cada tarefa / revisão do procedimento</td></tr>
+      <tr><td data-label="Exigência"><strong>Permissão de trabalho (PT)</strong></td><td data-label="Quem / o quê">Atividades não rotineiras</td><td data-label="Carga ou conteúdo mínimo">Requisitos mínimos, medidas da AR e relação de todos os envolvidos; acessível no local</td><td data-label="Periodicidade / validade">Limitada à duração da atividade, ao turno ou à jornada; revalidável sem mudança de condições ou equipe</td></tr>
+      <tr><td data-label="Exigência"><strong>Inspeção do sistema individual</strong></td><td data-label="Quem / o quê">Inicial, rotineira e periódica</td><td data-label="Carga ou conteúdo mínimo">Conforme fabricante/projetista; recusar elementos com defeito ou deformação</td><td data-label="Periodicidade / validade">Rotineira antes de cada trabalho; periódica no mínimo a cada <strong>12 meses</strong></td></tr>
+      <tr><td data-label="Exigência"><strong>Inspeção do sistema de ancoragem</strong></td><td data-label="Quem / o quê">Inicial e periódica</td><td data-label="Carga ou conteúdo mínimo">Após instalação, alteração ou mudança de local; periódica conforme procedimento operacional</td><td data-label="Periodicidade / validade">Periódica com intervalo máximo de <strong>12 meses</strong></td></tr>
+      <tr><td data-label="Exigência"><strong>Cordas e equipamentos (acesso por cordas)</strong></td><td data-label="Quem / o quê">Inspeção antes do uso e periódica</td><td data-label="Carga ou conteúdo mínimo">Registro na aquisição, nas periódicas e nas recusas</td><td data-label="Periodicidade / validade">Periódica mínima a cada <strong>6 meses</strong></td></tr>
+      <tr><td data-label="Exigência"><strong>Documentação</strong></td><td data-label="Quem / o quê">Organização e arquivamento</td><td data-label="Carga ou conteúdo mínimo">Documentos previstos na norma</td><td data-label="Periodicidade / validade">Mínimo de <strong>5 anos</strong></td></tr>
     </table></div>
     <div class="note"><strong>Regularização do treinamento a distância:</strong> quem fez o treinamento inicial fora da modalidade presencial tem prazo de <strong>1 ano</strong> (até julho de 2027) para a organização refazê-lo presencialmente ou complementar a carga horária, se parte já foi presencial. Confira sua situação com o responsável pelo treinamento.</div>
   </section>
@@ -388,10 +416,10 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     <h3>Os quatro tipos de sistema individual</h3>
     <div class="tblwrap"><table>
       <tr><th>Tipo</th><th>O que faz</th><th>Uso típico</th></tr>
-      <tr><td><strong>Restrição de movimentação</strong></td><td>Limita o deslocamento para o trabalhador não ficar exposto ao risco de queda</td><td>Telhados e bordas onde dá para impedir o acesso à zona de queda; ancoragem dimensionada para as forças aplicáveis — se houver possibilidade de queda com diferença de nível, dimensiona-se como retenção</td></tr>
-      <tr><td><strong>Retenção de queda</strong></td><td>Não evita a queda, mas a interrompe depois de iniciada, reduzindo as consequências</td><td>Cinto paraquedista + talabarte integrado com absorvedor ou trava-quedas; força de impacto máxima de 6 kN</td></tr>
-      <tr><td><strong>Posicionamento no trabalho</strong></td><td>Permite permanecer posicionado, total ou parcialmente suspenso, sem usar as mãos</td><td>Postes, estruturas; normalmente combinado com retenção de reserva</td></tr>
-      <tr><td><strong>Acesso por cordas</strong></td><td>Cordas como meio de acesso e de proteção contra quedas</td><td>Fachadas e estruturas com equipe certificada e supervisor (capítulo 7)</td></tr>
+      <tr><td data-label="Tipo"><strong>Restrição de movimentação</strong></td><td data-label="O que faz">Limita o deslocamento para o trabalhador não ficar exposto ao risco de queda</td><td data-label="Uso típico">Telhados e bordas onde dá para impedir o acesso à zona de queda; ancoragem dimensionada para as forças aplicáveis — se houver possibilidade de queda com diferença de nível, dimensiona-se como retenção</td></tr>
+      <tr><td data-label="Tipo"><strong>Retenção de queda</strong></td><td data-label="O que faz">Não evita a queda, mas a interrompe depois de iniciada, reduzindo as consequências</td><td data-label="Uso típico">Cinto paraquedista + talabarte integrado com absorvedor ou trava-quedas; força de impacto máxima de 6 kN</td></tr>
+      <tr><td data-label="Tipo"><strong>Posicionamento no trabalho</strong></td><td data-label="O que faz">Permite permanecer posicionado, total ou parcialmente suspenso, sem usar as mãos</td><td data-label="Uso típico">Postes, estruturas; normalmente combinado com retenção de reserva</td></tr>
+      <tr><td data-label="Tipo"><strong>Acesso por cordas</strong></td><td data-label="O que faz">Cordas como meio de acesso e de proteção contra quedas</td><td data-label="Uso típico">Fachadas e estruturas com equipe certificada e supervisor (capítulo 7)</td></tr>
     </table></div>
     <p>Na retenção de queda e no acesso por cordas, o EPI é o <strong>cinturão de segurança tipo paraquedista</strong>, conectado pelo elemento de engate para retenção de queda indicado pelo fabricante (região dorsal ou peitoral). O fabricante/importador deve disponibilizar informações de desempenho e limites de uso, considerando a <strong>massa total</strong> aplicada ao sistema (trabalhador + equipamentos).</p>
     <figure>
@@ -470,14 +498,14 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     <h3>Escada fixa vertical</h3>
     <div class="tblwrap"><table>
       <tr><th>Requisito</th><th>Medida</th></tr>
-      <tr><td>Largura</td><td>0,40 m a 0,60 m</td></tr>
-      <tr><td>Espaçamento entre degraus</td><td>0,25 m a 0,30 m</td></tr>
-      <tr><td>Corrimão/continuação dos montantes acima do piso superior ou plataforma</td><td>1,10 m a 1,20 m</td></tr>
-      <tr><td>Distância mínima da estrutura de fixação</td><td>0,15 m</td></tr>
-      <tr><td>Proteção contra quedas</td><td>Sistema de proteção contra quedas conforme a norma; nas escadas existentes só de acesso, análise de risco específica avalia a necessidade do sistema individual (finalidade, frequência, características construtivas), com prazos de implementação</td></tr>
-      <tr><td>Projeto</td><td>Por profissional legalmente habilitado (dimensões, resistências, acessos seguros, sistema selecionado)</td></tr>
-      <tr><td>Altura acima de 10,00 m</td><td>Plataformas de descanso, com distância máxima de 6,00 m entre elas, laterais ou basculantes (linha de corte para existentes)</td></tr>
-      <tr><td>Uso rotineiro só como acesso</td><td>Procedimento operacional; verificação periódica das condições de segurança (estrutura, frequência/criticidade, modelo construtivo)</td></tr>
+      <tr><td data-label="Requisito">Largura</td><td data-label="Medida">0,40 m a 0,60 m</td></tr>
+      <tr><td data-label="Requisito">Espaçamento entre degraus</td><td data-label="Medida">0,25 m a 0,30 m</td></tr>
+      <tr><td data-label="Requisito">Corrimão/continuação dos montantes acima do piso superior ou plataforma</td><td data-label="Medida">1,10 m a 1,20 m</td></tr>
+      <tr><td data-label="Requisito">Distância mínima da estrutura de fixação</td><td data-label="Medida">0,15 m</td></tr>
+      <tr><td data-label="Requisito">Proteção contra quedas</td><td data-label="Medida">Sistema de proteção contra quedas conforme a norma; nas escadas existentes só de acesso, análise de risco específica avalia a necessidade do sistema individual (finalidade, frequência, características construtivas), com prazos de implementação</td></tr>
+      <tr><td data-label="Requisito">Projeto</td><td data-label="Medida">Por profissional legalmente habilitado (dimensões, resistências, acessos seguros, sistema selecionado)</td></tr>
+      <tr><td data-label="Requisito">Altura acima de 10,00 m</td><td data-label="Medida">Plataformas de descanso, com distância máxima de 6,00 m entre elas, laterais ou basculantes (linha de corte para existentes)</td></tr>
+      <tr><td data-label="Requisito">Uso rotineiro só como acesso</td><td data-label="Medida">Procedimento operacional; verificação periódica das condições de segurança (estrutura, frequência/criticidade, modelo construtivo)</td></tr>
     </table></div>
     <h3>Escada portátil</h3>
     <ul>
@@ -603,15 +631,15 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     <h2>Kit 1 · Sistema individual básico (restrição / retenção)</h2>
     <div class="tblwrap"><table>
       <tr><th>Item</th><th>Função e especificação</th><th>Conferir</th></tr>
-      <tr><td><strong>Cinturão tipo paraquedista</strong></td><td>Distribui a força da queda em coxas, pélvis, peito e tronco; engate para retenção dorsal ou peitoral conforme fabricante</td><td>Fitas, costuras, fivelas, etiquetas; ajuste firme sem torção; tamanho correto</td></tr>
-      <tr><td><strong>Talabarte integrado com absorvedor</strong></td><td>Elemento de ligação na retenção; absorvedor limita o impacto a no máximo 6 kN. Duplo (em Y) para transição mantendo conexão contínua</td><td>Absorvedor não acionado, capa íntegra, conectores com trava funcionando</td></tr>
-      <tr><td><strong>Trava-quedas retrátil</strong></td><td>Alternativa ao talabarte com menor distância de queda livre; útil em altura baixa, se a ZLQ fechar</td><td>Retração suave, trava no teste do fabricante, cabo/fita sem dano, indicador de queda</td></tr>
-      <tr><td><strong>Trava-quedas deslizante guiado + linha de vida</strong></td><td>Deslocamento vertical (escada fixa, estrutura) ou horizontal conforme o sistema projetado</td><td>Compatibilidade trava-quedas × linha, comprimento máximo do extensor, sentido de instalação</td></tr>
-      <tr><td><strong>Conectores</strong></td><td>Ligação entre componentes, com trava de segurança contra abertura acidental</td><td>Fechamento e trava automáticos, sem deformação, compatibilidade de diâmetros</td></tr>
-      <tr><td><strong>Capacete com jugular</strong></td><td>Proteção da cabeça que permanece no lugar numa queda</td><td>Casco sem trinca, suspensão e jugular íntegras, validade do fabricante</td></tr>
-      <tr><td><strong>Dispositivo de ancoragem temporário</strong></td><td>Fita de ancoragem, viga clamp, tripé etc., conforme procedimento de seleção</td><td>Compatibilidade com a estrutura, marcação, inspeção em dia</td></tr>
-      <tr><td><strong>Alça de alívio (fita de suspensão)</strong></td><td>Permite à vítima consciente apoiar os pés e movimentar as pernas enquanto aguarda resgate</td><td>Presente no cinto e equipe sabe usar</td></tr>
-      <tr><td><strong>Talabarte de ferramenta + bolsa</strong></td><td>Impede queda de ferramentas e materiais sobre quem está abaixo</td><td>Amarração em todas as ferramentas usadas na borda</td></tr>
+      <tr><td data-label="Item"><strong>Cinturão tipo paraquedista</strong></td><td data-label="Função e especificação">Distribui a força da queda em coxas, pélvis, peito e tronco; engate para retenção dorsal ou peitoral conforme fabricante</td><td data-label="Conferir">Fitas, costuras, fivelas, etiquetas; ajuste firme sem torção; tamanho correto</td></tr>
+      <tr><td data-label="Item"><strong>Talabarte integrado com absorvedor</strong></td><td data-label="Função e especificação">Elemento de ligação na retenção; absorvedor limita o impacto a no máximo 6 kN. Duplo (em Y) para transição mantendo conexão contínua</td><td data-label="Conferir">Absorvedor não acionado, capa íntegra, conectores com trava funcionando</td></tr>
+      <tr><td data-label="Item"><strong>Trava-quedas retrátil</strong></td><td data-label="Função e especificação">Alternativa ao talabarte com menor distância de queda livre; útil em altura baixa, se a ZLQ fechar</td><td data-label="Conferir">Retração suave, trava no teste do fabricante, cabo/fita sem dano, indicador de queda</td></tr>
+      <tr><td data-label="Item"><strong>Trava-quedas deslizante guiado + linha de vida</strong></td><td data-label="Função e especificação">Deslocamento vertical (escada fixa, estrutura) ou horizontal conforme o sistema projetado</td><td data-label="Conferir">Compatibilidade trava-quedas × linha, comprimento máximo do extensor, sentido de instalação</td></tr>
+      <tr><td data-label="Item"><strong>Conectores</strong></td><td data-label="Função e especificação">Ligação entre componentes, com trava de segurança contra abertura acidental</td><td data-label="Conferir">Fechamento e trava automáticos, sem deformação, compatibilidade de diâmetros</td></tr>
+      <tr><td data-label="Item"><strong>Capacete com jugular</strong></td><td data-label="Função e especificação">Proteção da cabeça que permanece no lugar numa queda</td><td data-label="Conferir">Casco sem trinca, suspensão e jugular íntegras, validade do fabricante</td></tr>
+      <tr><td data-label="Item"><strong>Dispositivo de ancoragem temporário</strong></td><td data-label="Função e especificação">Fita de ancoragem, viga clamp, tripé etc., conforme procedimento de seleção</td><td data-label="Conferir">Compatibilidade com a estrutura, marcação, inspeção em dia</td></tr>
+      <tr><td data-label="Item"><strong>Alça de alívio (fita de suspensão)</strong></td><td data-label="Função e especificação">Permite à vítima consciente apoiar os pés e movimentar as pernas enquanto aguarda resgate</td><td data-label="Conferir">Presente no cinto e equipe sabe usar</td></tr>
+      <tr><td data-label="Item"><strong>Talabarte de ferramenta + bolsa</strong></td><td data-label="Função e especificação">Impede queda de ferramentas e materiais sobre quem está abaixo</td><td data-label="Conferir">Amarração em todas as ferramentas usadas na borda</td></tr>
     </table></div>
   </section>
 
@@ -629,14 +657,14 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     <h2>Kit 3 · Acesso por cordas</h2>
     <div class="tblwrap"><table>
       <tr><th>Item</th><th>Função</th></tr>
-      <tr><td><strong>Corda de trabalho + corda de segurança</strong></td><td>Dois sistemas independentes, ancorados em pontos separados; cordas conforme normas técnicas</td></tr>
-      <tr><td><strong>Cinto paraquedista</strong></td><td>Conexão aos dois sistemas; engate conforme fabricante</td></tr>
-      <tr><td><strong>Descensor</strong></td><td>Controla a descida na corda de trabalho, com função de bloqueio</td></tr>
-      <tr><td><strong>Bloqueadores / ascensores</strong></td><td>Progressão de subida e manobras na corda de trabalho</td></tr>
-      <tr><td><strong>Trava-quedas de corda</strong></td><td>Acompanha a corda de segurança e trava na queda</td></tr>
-      <tr><td><strong>Conectores, anéis de fita, polias</strong></td><td>Equipamentos auxiliares certificados; montagem das ancoragens e manobras</td></tr>
-      <tr><td><strong>Protetores de corda</strong></td><td>Protegem contra arestas, abrasão e calor nos pontos de contato</td></tr>
-      <tr><td><strong>Comunicação e anemômetro</strong></td><td>Contato permanente com o supervisor; medição do vento (limite de 40 km/h)</td></tr>
+      <tr><td data-label="Item"><strong>Corda de trabalho + corda de segurança</strong></td><td data-label="Função">Dois sistemas independentes, ancorados em pontos separados; cordas conforme normas técnicas</td></tr>
+      <tr><td data-label="Item"><strong>Cinto paraquedista</strong></td><td data-label="Função">Conexão aos dois sistemas; engate conforme fabricante</td></tr>
+      <tr><td data-label="Item"><strong>Descensor</strong></td><td data-label="Função">Controla a descida na corda de trabalho, com função de bloqueio</td></tr>
+      <tr><td data-label="Item"><strong>Bloqueadores / ascensores</strong></td><td data-label="Função">Progressão de subida e manobras na corda de trabalho</td></tr>
+      <tr><td data-label="Item"><strong>Trava-quedas de corda</strong></td><td data-label="Função">Acompanha a corda de segurança e trava na queda</td></tr>
+      <tr><td data-label="Item"><strong>Conectores, anéis de fita, polias</strong></td><td data-label="Função">Equipamentos auxiliares certificados; montagem das ancoragens e manobras</td></tr>
+      <tr><td data-label="Item"><strong>Protetores de corda</strong></td><td data-label="Função">Protegem contra arestas, abrasão e calor nos pontos de contato</td></tr>
+      <tr><td data-label="Item"><strong>Comunicação e anemômetro</strong></td><td data-label="Função">Contato permanente com o supervisor; medição do vento (limite de 40 km/h)</td></tr>
     </table></div>
     <p class="mut">Inspeção antes do uso e periódica no mínimo a cada 6 meses, com registro. Atenção a agentes químicos incompatíveis e proximidade de sistemas energizados.</p>
   </section>
@@ -661,14 +689,14 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
     </figure>
     <div class="tblwrap"><table>
       <tr><th>O quê</th><th>Quando</th><th>Registro</th></tr>
-      <tr><td>Sistema individual — inicial</td><td>Entre o recebimento e a primeira utilização</td><td>Sim</td></tr>
-      <tr><td>Sistema individual — rotineira</td><td>Antes do início de cada trabalho (visual e tátil, pelo trabalhador)</td><td>Somente quando houver recusa de elemento</td></tr>
-      <tr><td>Sistema individual — periódica</td><td>No mínimo a cada 12 meses (reduzir conforme uso/agentes agressivos)</td><td>Sim</td></tr>
-      <tr><td>Sistema de ancoragem — inicial</td><td>Após instalação, alteração ou mudança de local</td><td>Conforme procedimento</td></tr>
-      <tr><td>Sistema de ancoragem — periódica</td><td>Intervalo máximo de 12 meses, conforme procedimento operacional</td><td>Conforme procedimento</td></tr>
-      <tr><td>Cordas e equipamentos de acesso por cordas</td><td>Antes da utilização e periódica mínima a cada 6 meses</td><td>Aquisição, periódicas e recusas</td></tr>
-      <tr><td>Escada portátil de encosto</td><td>Recebimento/liberação inicial, antes do uso e periódica conforme fabricante/projetista</td><td>Conforme procedimento de uso e manutenção</td></tr>
-      <tr><td>Escada de uso individual (geral)</td><td>Inicial e periódica</td><td>Conforme procedimento da organização</td></tr>
+      <tr><td data-label="O quê">Sistema individual — inicial</td><td data-label="Quando">Entre o recebimento e a primeira utilização</td><td data-label="Registro">Sim</td></tr>
+      <tr><td data-label="O quê">Sistema individual — rotineira</td><td data-label="Quando">Antes do início de cada trabalho (visual e tátil, pelo trabalhador)</td><td data-label="Registro">Somente quando houver recusa de elemento</td></tr>
+      <tr><td data-label="O quê">Sistema individual — periódica</td><td data-label="Quando">No mínimo a cada 12 meses (reduzir conforme uso/agentes agressivos)</td><td data-label="Registro">Sim</td></tr>
+      <tr><td data-label="O quê">Sistema de ancoragem — inicial</td><td data-label="Quando">Após instalação, alteração ou mudança de local</td><td data-label="Registro">Conforme procedimento</td></tr>
+      <tr><td data-label="O quê">Sistema de ancoragem — periódica</td><td data-label="Quando">Intervalo máximo de 12 meses, conforme procedimento operacional</td><td data-label="Registro">Conforme procedimento</td></tr>
+      <tr><td data-label="O quê">Cordas e equipamentos de acesso por cordas</td><td data-label="Quando">Antes da utilização e periódica mínima a cada 6 meses</td><td data-label="Registro">Aquisição, periódicas e recusas</td></tr>
+      <tr><td data-label="O quê">Escada portátil de encosto</td><td data-label="Quando">Recebimento/liberação inicial, antes do uso e periódica conforme fabricante/projetista</td><td data-label="Registro">Conforme procedimento de uso e manutenção</td></tr>
+      <tr><td data-label="O quê">Escada de uso individual (geral)</td><td data-label="Quando">Inicial e periódica</td><td data-label="Registro">Conforme procedimento da organização</td></tr>
     </table></div>
     <ul>
       <li>Elemento com <strong>defeito, degradação, deformação ou impacto de queda</strong>: inutilizar e descartar — exceto restauração prevista em normas técnicas e recomendada pelo fabricante.</li>
@@ -756,6 +784,572 @@ th,td{overflow-wrap:normal;word-break:normal;hyphens:none}
       });
     });
   });
+})();
+</script>
+<script>
+/* Audiobook capítulo por capítulo.
+   Fonte principal: áudio gravado (MP3) de cada capítulo, em arquivo
+   separado ao lado da página — audio/cap01.mp3 até audio/cap19.mp3, na
+   mesma ordem dos capítulos (operacional, depois educacional e
+   equipamentos, sem o quiz e sem as referências). As duas primeiras
+   seções operacionais formam o capítulo 1 e as seções "Posso iniciar"
+   e "Checklist pré-tarefa" formam o capítulo 3; nas seções agrupadas,
+   o botão de cada uma toca o mesmo capítulo. Toca em qualquer aparelho, inclusive dentro do WhatsApp, onde
+   a leitura em voz alta do sistema não está disponível. Os MP3 não vão
+   embutidos no HTML; cada capítulo tem seu elemento <audio> com
+   preload="none", então nada é baixado antes do toque.
+   Se o MP3 falhar (arquivo ausente, sem conexão), cai para a leitura
+   com a voz do próprio celular (speechSynthesis), quando houver. */
+(function(){
+  var supported=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+  var sections=Array.prototype.slice.call(document.querySelectorAll('#panel-op section.ch, #panel-edu section.ch, #panel-kit section.ch'))
+    .filter(function(s){return !s.classList.contains('quiz');});
+  if(!sections.length)return;
+
+  function clean(t){
+    return (t||'')
+      .replace(/NR-(\d+)/g,'NR $1')
+      .replace(/\bkN\b/g,'quilo-newtons')
+      .replace(/(\d(?:[.,]\d+)?)\s*m\b/g,'$1 metros')
+      .replace(/(\d(?:[.,]\d+)?)\s*h\b/g,'$1 horas')
+      .replace(/\bSPQ\b/g,'S P Q').replace(/\bZLQ\b/g,'Z L Q')
+      .replace(/\bEPI\b/g,'E P I').replace(/\bAR\b/g,'A R')
+      .replace(/\bPT\b/g,'P T').replace(/\bDDS\b/g,'D D S')
+      .replace(/×/g,' com ')
+      .replace(/≤/g,' menor ou igual a ').replace(/≥/g,' maior ou igual a ')
+      .replace(/>/g,' maior que ').replace(/</g,' menor que ')
+      .replace(/°/g,' graus').replace(/%/g,' por cento')
+      .replace(/km\/h/g,' quilômetros por hora')
+      .replace(/⚠/g,'Atenção: ').replace(/[✓✔]/g,'')
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'')
+      .replace(/[·•]/g,', ').replace(/—/g,', ').replace(/–/g,' a ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function blockText(el){
+    if(el.tagName==='DT')return clean(el.textContent)+':';
+    if(el.tagName==='TR'){
+      return Array.prototype.map.call(el.querySelectorAll('td'),function(c){return clean(c.textContent);})
+        .filter(Boolean).join(': ');
+    }
+    var c=el.cloneNode(true);
+    c.querySelectorAll('div,p,li,br,small').forEach(function(n){
+      if(n.parentNode)n.parentNode.insertBefore(document.createTextNode(' '),n);
+      n.appendChild(document.createTextNode(' '));
+    });
+    return clean(c.textContent);
+  }
+  function chapterBlocks(sec){
+    var clone=sec.cloneNode(true);
+    clone.querySelectorAll('.audiobar,.quicknav,svg,img,script,style').forEach(function(n){n.remove();});
+    var sel='h2,h3,h4,h5,p,li,tr,dt,dd,button,.note,.alert,.num,figcaption';
+    var out=[];
+    clone.querySelectorAll(sel).forEach(function(el){
+      if(el.classList.contains('kicker'))return;
+      /* Botões de decisão e itens marcáveis entram com o texto completo (inclusive o corpo oculto);
+         botões de ação da interface (ex.: desmarcar tudo) não são conteúdo. */
+      if(el.tagName==='BUTTON'&&el.classList.contains('btn'))return;
+      if(el.tagName==='TR'&&el.querySelector('th'))return;
+      if((el.tagName==='P'||el.tagName==='LI'||el.tagName==='H3'||el.tagName==='H4')&&el.closest('.note,.alert'))return;
+      if(el.tagName==='P'&&el.closest('li'))return;
+      var t=blockText(el);
+      if(el.classList.contains('flowstep'))t=t.replace(/^(\d+)\s+/,'Passo $1: ');
+      if((el.tagName==='H2'||el.tagName==='H3'||el.tagName==='H4')&&t&&!/[.?!:]$/.test(t))t+='.';
+      if(t&&out[out.length-1]!==t)out.push(t);
+    });
+    return out;
+  }
+  /* Uma frase curta por vez: frase longa é onde a voz do celular trava. */
+  function chunkBlocks(blocks){
+    var chunks=[];
+    blocks.forEach(function(b){
+      var parts=b.match(/[^.!?]+[.!?]+["'”)]?|[^.!?]+$/g)||[b];
+      parts.forEach(function(p){
+        p=p.trim(); if(!p)return;
+        while(p.length>140){
+          var cut=Math.max(p.lastIndexOf(',',140),p.lastIndexOf(';',140),p.lastIndexOf(':',140));
+          if(cut<60)cut=p.lastIndexOf(' ',140);
+          if(cut<60)cut=140;
+          chunks.push(p.slice(0,cut+1).trim()); p=p.slice(cut+1).trim();
+        }
+        if(p)chunks.push(p);
+      });
+    });
+    return chunks.filter(Boolean);
+  }
+  function fmtTime(s){
+    if(!isFinite(s)||s<0)return '--:--';
+    s=Math.floor(s);
+    var m=Math.floor(s/60),r=s%60;
+    return m+':'+(r<10?'0':'')+r;
+  }
+
+  /* Botão grande + elemento de áudio gravado em cada capítulo.
+     21 seções (operacional + educacional + equipamentos, sem o quiz)
+     agrupadas em 19 capítulos: seções 1-2 = cap. 1, seção 3 = cap. 2,
+     seções 4-5 = cap. 3 e daí em diante uma seção por capítulo. */
+  var groupOf=[0,0,1,2,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+  var groupTitles=["NR-35 em números e requisitos, cargas horárias e periodicidades", "Situações críticas, primeiro passo", "Posso iniciar o trabalho em altura? E checklist pré-tarefa", "1 · O que a norma cobre e a hierarquia de planejamento", "2 · Autorização, capacitação e aptidão — e o que mudou", "3 · Planejamento: análise de risco, procedimento e permissão", "4 · Sistemas de proteção contra quedas (SPQ)", "5 · Fator de queda, zona livre de queda e os 6 kN", "6 · Sistemas de ancoragem", "7 · Acesso por cordas", "8 · Escadas de uso individual", "9 · Emergência, salvamento e suspensão inerte", "10 · Erros que mais custam caro", "Glossário rápido", "Kit 1 · Sistema individual básico (restrição / retenção)", "Kit 2 · Posicionamento no trabalho", "Kit 3 · Acesso por cordas", "Kit 4 · Resgate em altura", "Inspeções, registros e descarte"];
+  var chapters=groupTitles.map(function(title,i){
+    return {secs:[],sec:null,title:title,btns:[],statuses:[],btn:null,status:null,audio:null,mp3Failed:false};
+  });
+  sections.forEach(function(sec,si){
+    var i=(si<groupOf.length)?groupOf[si]:chapters.length-1;
+    var ch=chapters[i];
+    ch.secs.push(sec);
+    if(!ch.sec)ch.sec=sec;
+    var h2=sec.querySelector('h2');
+    var bar=document.createElement('div'); bar.className='audiobar';
+    var btn=document.createElement('button'); btn.type='button'; btn.className='audiobtn';
+    btn.textContent='▶ Ouvir este capítulo';
+    btn.setAttribute('aria-label','Ouvir este capítulo: '+ch.title);
+    var status=document.createElement('span'); status.className='audiostatus'; status.setAttribute('aria-live','polite');
+    bar.appendChild(btn); bar.appendChild(status);
+    if(!ch.audio){
+      var audio=document.createElement('audio');
+      audio.preload='none';
+      audio.src='audio/cap'+(i+1<10?'0':'')+(i+1)+'.mp3';
+      audio.setAttribute('aria-hidden','true');
+      bar.appendChild(audio);
+      ch.audio=audio; ch.btn=btn; ch.status=status;
+    }
+    ch.btns.push(btn); ch.statuses.push(status);
+    if(h2&&h2.nextSibling)sec.insertBefore(bar,h2.nextSibling); else sec.insertBefore(bar,sec.firstChild);
+    btn.addEventListener('click',function(){
+      if(state.current===i&&state.error)startChapter(i,false);
+      else if(state.current===i&&(state.playing||state.paused))togglePause();
+      else startChapter(i,false);
+    });
+  });
+  chapters=chapters.filter(function(ch){return ch.audio;});
+  function setStatuses(ch,txt,isError){
+    ch.statuses.forEach(function(st){
+      st.classList.toggle('error',!!isError);
+      st.textContent=txt;
+    });
+  }
+
+  /* Player fixo embaixo */
+  var player=document.createElement('div'); player.id='audioPlayer';
+  player.setAttribute('role','region'); player.setAttribute('aria-label','Player do audiobook');
+  player.innerHTML='<div class="ap-in">'
+    +'<div class="ap-title" id="apTitle"></div>'
+    +'<div class="ap-sub" id="apSub">Áudio gravado</div>'
+    +'<div class="ap-prog"><i id="apBar"></i></div>'
+    +'<div class="ap-row">'
+    +'<button type="button" id="apPrev">⏮ Anterior</button>'
+    +'<button type="button" id="apPlay" class="main">⏸ Pausar</button>'
+    +'<button type="button" id="apStop">⏹ Parar</button>'
+    +'<button type="button" id="apNext">Próximo ⏭</button>'
+    +'</div>'
+    +'<div class="ap-speed"><span>Velocidade:</span>'
+    +'<button type="button" data-rate="0.75" aria-pressed="false">0,75×</button>'
+    +'<button type="button" data-rate="1" aria-pressed="true">1×</button>'
+    +'<button type="button" data-rate="1.25" aria-pressed="false">1,25×</button>'
+    +'<button type="button" data-rate="1.5" aria-pressed="false">1,5×</button>'
+    +'<button type="button" id="apAuto" aria-pressed="true" style="flex:2 1 180px">Próximo capítulo automático: ligado</button>'
+    +'</div></div>';
+  document.body.appendChild(player);
+  var apTitle=player.querySelector('#apTitle'),apSub=player.querySelector('#apSub'),
+      apBar=player.querySelector('#apBar'),apPlay=player.querySelector('#apPlay');
+
+  /* mode: 'mp3' = áudio gravado; 'tts' = voz do celular (reserva) */
+  var state={current:-1,mode:'mp3',chunks:[],idx:0,playing:false,paused:false,rate:1,autoNext:true,
+             token:0,fastEnds:0,chunkStart:0,restartOnResume:false,
+             started:false,retries:0,useVoice:true,error:'',lastActive:0,lastResume:0,
+             mp3Started:false,buffering:false,loadTimer:null};
+  var wakeLock=null;
+  function keepAwake(on){
+    try{
+      if(on&&navigator.wakeLock&&!wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});
+      if(!on&&wakeLock){wakeLock.release();wakeLock=null;}
+    }catch(e){}
+  }
+  function clearLoadTimer(){
+    if(state.loadTimer){clearTimeout(state.loadTimer);state.loadTimer=null;}
+  }
+
+  /* Controles do fone / tela de bloqueio, quando o aparelho oferece */
+  function updateMediaSession(){
+    try{
+      if(!('mediaSession' in navigator)||state.current<0)return;
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:chapters[state.current].title,
+        artist:'Guia NR-35 — Trabalho em Altura',
+        album:'Audiobook NR-35'
+      });
+    }catch(e){}
+  }
+  (function(){
+    if(!('mediaSession' in navigator))return;
+    function on(action,fn){try{navigator.mediaSession.setActionHandler(action,fn);}catch(e){}}
+    on('play',function(){if(state.paused)togglePause();});
+    on('pause',function(){if(state.playing&&!state.paused)togglePause();});
+    on('stop',function(){stopAll('');});
+    on('previoustrack',function(){if(state.current>0)startChapter(state.current-1,true);});
+    on('nexttrack',function(){if(state.current+1<chapters.length)startChapter(state.current+1,true);});
+  })();
+
+  /* Vozes: qualquer voz em português serve — local ou não. A lista costuma
+     vir vazia na primeira chamada e chegar depois pelo evento voiceschanged. */
+  var voices=[];
+  function loadVoices(){
+    try{voices=window.speechSynthesis.getVoices()||[];}catch(e){voices=[];}
+    return voices;
+  }
+  function pickVoice(){
+    if(!voices.length)loadVoices();
+    return voices.filter(function(v){return /^pt[-_]BR/i.test(v.lang||'');})[0]
+        || voices.filter(function(v){return /^pt/i.test(v.lang||'');})[0]
+        || null;
+  }
+  if(supported){
+    loadVoices();
+    if(window.speechSynthesis.addEventListener)
+      window.speechSynthesis.addEventListener('voiceschanged',loadVoices);
+    else if(window.speechSynthesis.onvoiceschanged!==undefined)
+      window.speechSynthesis.onvoiceschanged=loadVoices;
+  }
+  function cancelIfBusy(){
+    var s=window.speechSynthesis;
+    if(s.speaking||s.pending||s.paused)s.cancel();
+  }
+
+  /* Vigilância da voz do celular a cada segundo enquanto ela toca:
+     - retoma se o navegador pausou sozinho (pausa silenciosa do Chrome Android);
+     - se a frase não começou em 3 s, tenta de novo (na última tentativa, sem
+       voz escolhida, só com a voz padrão) e depois mostra o erro na tela;
+     - se a frase terminou sem avisar, avança para a próxima. */
+  setInterval(function(){
+    if(!supported||state.mode!=='tts'||!state.playing||state.paused)return;
+    var s=window.speechSynthesis,now=Date.now();
+    try{
+      if(s.paused||now-state.lastResume>5000){state.lastResume=now;s.resume();}
+    }catch(e){}
+    if(s.speaking||s.pending){state.lastActive=now;return;}
+    if(!state.started&&now-state.chunkStart>3000){
+      if(state.retries<2){
+        state.retries++;
+        if(state.retries>=2)state.useVoice=false;
+        state.token++;
+        try{s.cancel();}catch(e){}
+        speakChunk();
+      }else{
+        showError('O áudio não começou neste aparelho. Confira se o volume está alto e toque em “Tentar de novo”. Se continuar sem som, abra o guia em outro navegador.');
+      }
+    }else if(state.started&&now-state.lastActive>3000){
+      state.idx++; refreshUI(); speakChunk();
+    }
+  },1000);
+
+  function timeText(){
+    var a=chapters[state.current].audio;
+    return fmtTime(a.currentTime)+' de '+fmtTime(a.duration);
+  }
+  function statusText(){
+    if(state.mode==='mp3'){
+      if(state.paused)return 'Pausado · '+timeText();
+      if(!state.mp3Started)return 'Carregando áudio…';
+      if(state.buffering)return 'Carregando… · '+timeText();
+      return '🔊 Tocando agora · '+timeText();
+    }
+    return (state.paused?'Pausado':'🔊 Tocando agora')
+      +' · parte '+(Math.min(state.idx+1,state.chunks.length))+' de '+state.chunks.length;
+  }
+  function subText(){
+    var rate=String(state.rate).replace('.',',')+'×';
+    if(state.mode==='mp3'){
+      return (state.paused?'Pausado':(state.mp3Started?'Tocando':'Carregando áudio'))
+        +' · '+timeText()+' · velocidade '+rate+' · áudio gravado';
+    }
+    return (state.paused?'Pausado':'Tocando')
+      +' · parte '+(Math.min(state.idx+1,state.chunks.length))+' de '+state.chunks.length
+      +' · velocidade '+rate+' · voz do celular';
+  }
+  function progressPct(){
+    if(state.mode==='mp3'){
+      var a=chapters[state.current].audio;
+      return (isFinite(a.duration)&&a.duration>0)?Math.min(100,a.currentTime/a.duration*100):0;
+    }
+    return state.chunks.length?Math.round(state.idx/state.chunks.length*100):0;
+  }
+  /* Atualização leve a cada timeupdate do MP3: só progresso e tempos */
+  function updateProgress(){
+    if(state.current<0||state.mode!=='mp3'||state.error)return;
+    apBar.style.width=progressPct()+'%';
+    apSub.textContent=subText();
+    if(state.playing||state.paused)setStatuses(chapters[state.current],statusText(),false);
+  }
+  function refreshUI(){
+    chapters.forEach(function(ch,i){
+      var active=i===state.current&&(state.playing||state.paused);
+      ch.secs.forEach(function(sec){
+        sec.classList.toggle('audio-playing',active&&state.playing&&!state.paused);
+        sec.classList.toggle('audio-paused',active&&state.paused);
+      });
+      ch.btns.forEach(function(btn){
+        btn.textContent=active?(state.paused?'▶ Continuar este capítulo':'⏸ Pausar este capítulo'):'▶ Ouvir este capítulo';
+      });
+      if(active)setStatuses(ch,statusText(),false);
+      else if(state.error&&i===state.current)setStatuses(ch,'⚠ '+state.error,true);
+      else setStatuses(ch,'',false);
+    });
+    if(state.current>=0&&(state.playing||state.paused||state.error)){
+      player.classList.add('on'); document.body.classList.add('audio-open');
+      apTitle.textContent=(state.current+1)+' de '+chapters.length+' · '+chapters[state.current].title;
+      apBar.style.width=progressPct()+'%';
+      if(state.error){
+        apSub.textContent='⚠ '+state.error;
+        apPlay.textContent='▶ Tentar de novo';
+      }else{
+        apSub.textContent=subText();
+        apPlay.textContent=state.paused?'▶ Continuar':'⏸ Pausar';
+      }
+    }else{
+      player.classList.remove('on'); document.body.classList.remove('audio-open');
+    }
+  }
+  function showChapter(i){
+    var sec=chapters[i].sec, panel=sec.closest('.panel');
+    if(panel&&!panel.classList.contains('on')){
+      var tab=document.querySelector('.tab[data-tab="'+panel.id.replace('panel-','')+'"]');
+      if(tab)tab.click();
+    }
+    setTimeout(function(){sec.scrollIntoView({behavior:'smooth',block:'start'});},80);
+  }
+
+  /* Eventos do MP3 de cada capítulo */
+  chapters.forEach(function(ch,i){
+    var audio=ch.audio;
+    audio.addEventListener('playing',function(){
+      if(i!==state.current||state.mode!=='mp3')return;
+      ch.mp3Failed=false;
+      state.mp3Started=true; state.buffering=false; clearLoadTimer();
+      state.playing=true; state.paused=false; refreshUI();
+    });
+    audio.addEventListener('waiting',function(){
+      if(i!==state.current||state.mode!=='mp3'||state.paused)return;
+      state.buffering=true; updateProgress();
+    });
+    audio.addEventListener('pause',function(){
+      /* Pausa vinda de fora (fone, outro aplicativo): sincroniza a tela.
+         As nossas pausas já ajustam o estado antes, então não duplicam. */
+      if(i!==state.current||state.mode!=='mp3')return;
+      if(state.playing&&!state.paused&&!audio.ended){state.paused=true;refreshUI();}
+    });
+    audio.addEventListener('timeupdate',function(){
+      if(i===state.current)updateProgress();
+    });
+    audio.addEventListener('loadedmetadata',function(){
+      if(i===state.current)updateProgress();
+    });
+    audio.addEventListener('durationchange',function(){
+      if(i===state.current)updateProgress();
+    });
+    audio.addEventListener('ended',function(){
+      if(i!==state.current||state.mode!=='mp3'||!state.playing)return;
+      finishChapter();
+    });
+    audio.addEventListener('error',function(){
+      ch.mp3Failed=true;
+      if(i!==state.current||state.mode!=='mp3')return;
+      if(state.playing||state.paused)fallbackTTS(i);
+    });
+  });
+
+  /* Se a voz escolhida não responde, tenta uma vez com a voz padrão do
+     aparelho antes de desistir e mostrar o erro. */
+  function failOrRetry(msg){
+    if(state.useVoice&&pickVoice()){
+      state.useVoice=false; state.fastEnds=0; state.retries=0;
+      state.token++; cancelIfBusy(); speakChunk(); return;
+    }
+    showError(msg);
+  }
+  function showError(msg){
+    state.token++; clearLoadTimer(); if(supported)cancelIfBusy();
+    state.playing=false; state.paused=false; state.error=msg;
+    if(state.current>=0&&!chapters[state.current].audio.paused)
+      chapters[state.current].audio.pause();
+    keepAwake(false); refreshUI();
+  }
+  function speakChunk(){
+    if(state.idx>=state.chunks.length){finishChapter();return;}
+    var myToken=state.token;
+    var u=new SpeechSynthesisUtterance(state.chunks[state.idx]);
+    u.lang='pt-BR'; u.rate=state.rate; u.volume=1; u.pitch=1;
+    if(state.useVoice){var v=pickVoice(); if(v)u.voice=v;}
+    state.started=false; state.chunkStart=Date.now(); state.lastActive=Date.now();
+    u.onstart=function(){
+      if(myToken!==state.token)return;
+      state.started=true; state.retries=0; state.lastActive=Date.now(); refreshUI();
+    };
+    u.onend=function(){
+      if(myToken!==state.token||!state.playing)return;
+      if(Date.now()-state.chunkStart<300){state.fastEnds++;}else state.fastEnds=0;
+      if(state.fastEnds>=4){
+        failOrRetry('A voz deste aparelho não respondeu. Toque em “Tentar de novo” e, se continuar sem som, abra o guia em outro navegador.');
+        return;
+      }
+      state.idx++; refreshUI(); speakChunk();
+    };
+    u.onerror=function(e){
+      if(myToken!==state.token||!state.playing)return;
+      var err=e&&e.error;
+      /* Cancelamento nosso já é filtrado pelo token; se foi de fora, a
+         vigilância percebe a fala parada e tenta de novo. */
+      if(err==='interrupted'||err==='canceled')return;
+      failOrRetry('A leitura parou neste aparelho'+(err?' ('+err+')':'')+'. Toque em “Tentar de novo”.');
+    };
+    try{
+      /* Destrava uma pausa esquecida de uma leitura anterior. */
+      window.speechSynthesis.resume();
+      window.speechSynthesis.speak(u);
+    }catch(e){
+      failOrRetry('A leitura não começou neste aparelho. Toque em “Tentar de novo”.');
+      return;
+    }
+    refreshUI();
+  }
+  /* Reserva: o MP3 não tocou, lê o capítulo com a voz do celular */
+  function fallbackTTS(i){
+    if(state.current!==i||state.mode!=='mp3')return;
+    clearLoadTimer();
+    chapters[i].mp3Failed=true;
+    if(!supported){
+      showError('O áudio deste capítulo não carregou. Confira a conexão e toque em “Tentar de novo”.');
+      return;
+    }
+    state.mode='tts'; state.idx=0; state.fastEnds=0; state.retries=0;
+    state.useVoice=true; state.error=''; state.restartOnResume=false;
+    var blocks=['Capítulo '+(i+1)+'. '+clean(chapters[i].title)+'.'];
+    var extra=(i===0)?document.querySelector('#panel-op > .alert')
+             :(i===14)?document.querySelector('#panel-kit > .alert'):null;
+    if(extra)blocks.push(blockText(extra));
+    chapters[i].secs.forEach(function(sec){
+      chapterBlocks(sec).forEach(function(b){blocks.push(b);});
+    });
+    state.chunks=chunkBlocks(blocks);
+    state.playing=true; state.paused=false;
+    if(!state.chunks.length){showError('Não achei texto para ler neste capítulo.');return;}
+    speakChunk();
+    keepAwake(true);
+  }
+  function playAudio(i){
+    var audio=chapters[i].audio,p;
+    try{p=audio.play();}catch(e){fallbackTTS(i);return;}
+    if(p&&p.catch)p.catch(function(err){
+      if(state.current!==i||state.mode!=='mp3')return;
+      if(err&&err.name==='NotAllowedError'){
+        /* O aparelho pediu um toque para liberar o som */
+        state.paused=true; refreshUI();
+      }else if(err&&err.name==='AbortError'){
+        /* play interrompido por pausa/troca nossa: nada a fazer */
+      }else fallbackTTS(i);
+    });
+  }
+  function startChapter(i,scroll){
+    state.token++;
+    /* Só cancela se já houver fala: cancelar com o aparelho parado, logo
+       antes de falar, faz alguns celulares engolirem a primeira frase. */
+    if(supported)cancelIfBusy();
+    clearLoadTimer();
+    state.current=i; state.mode='mp3'; state.idx=0; state.chunks=[];
+    state.fastEnds=0; state.retries=0; state.useVoice=true; state.error='';
+    state.restartOnResume=false; state.mp3Started=false; state.buffering=false;
+    state.playing=true; state.paused=false;
+    chapters.forEach(function(ch,j){
+      if(j!==i&&!ch.audio.paused)ch.audio.pause();
+    });
+    var audio=chapters[i].audio;
+    /* Se este MP3 já falhou antes, tenta baixar de novo do zero */
+    if(chapters[i].mp3Failed||audio.error){try{audio.load();}catch(e){}}
+    try{audio.currentTime=0;}catch(e){}
+    audio.playbackRate=state.rate;
+    keepAwake(true);
+    refreshUI();
+    playAudio(i);
+    /* Se em 20 s nada do arquivo chegou, usa a voz do celular */
+    state.loadTimer=setTimeout(function(){
+      if(state.current===i&&state.mode==='mp3'&&!state.mp3Started&&audio.readyState<2)
+        fallbackTTS(i);
+    },20000);
+    updateMediaSession();
+    if(scroll)showChapter(i);
+  }
+  function finishChapter(){
+    clearLoadTimer();
+    var next=state.current+1;
+    if(state.autoNext&&next<chapters.length){startChapter(next,true);return;}
+    var done=state.current;
+    state.playing=false; state.paused=false; state.error='';
+    state.current=-1; state.chunks=[]; state.idx=0; state.mp3Started=false;
+    keepAwake(false); refreshUI();
+    if(done>=0)setStatuses(chapters[done],'✔ Capítulo terminado',false);
+  }
+  function stopAll(msg){
+    state.token++; clearLoadTimer(); if(supported)cancelIfBusy();
+    var cur=state.current;
+    state.playing=false; state.paused=false; state.error='';
+    state.current=-1; state.chunks=[]; state.idx=0; state.mp3Started=false;
+    chapters.forEach(function(ch){if(!ch.audio.paused)ch.audio.pause();});
+    if(cur>=0){try{chapters[cur].audio.currentTime=0;}catch(e){}}
+    keepAwake(false); refreshUI();
+    if(msg&&cur>=0)setStatuses(chapters[cur],msg,false);
+  }
+  function togglePause(){
+    if(state.current<0)return;
+    if(state.error){startChapter(state.current,false);return;}
+    if(state.mode==='mp3'){
+      var i=state.current,audio=chapters[i].audio;
+      if(state.playing&&!state.paused){
+        state.paused=true; audio.pause(); refreshUI();
+      }else if(state.paused){
+        state.paused=false; audio.playbackRate=state.rate;
+        playAudio(i); refreshUI();
+      }
+      return;
+    }
+    if(state.playing&&!state.paused){
+      state.paused=true; window.speechSynthesis.pause(); refreshUI();
+    }else if(state.paused){
+      state.paused=false;
+      if(state.restartOnResume){
+        state.restartOnResume=false; state.token++;
+        cancelIfBusy(); speakChunk();
+      }else window.speechSynthesis.resume();
+      refreshUI();
+    }
+  }
+  apPlay.addEventListener('click',togglePause);
+  player.querySelector('#apStop').addEventListener('click',function(){stopAll('');});
+  player.querySelector('#apNext').addEventListener('click',function(){
+    if(state.current+1<chapters.length)startChapter(state.current+1,true);
+  });
+  player.querySelector('#apPrev').addEventListener('click',function(){
+    if(state.current>0)startChapter(state.current-1,true);
+  });
+  player.querySelectorAll('[data-rate]').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.rate=parseFloat(b.getAttribute('data-rate'));
+      player.querySelectorAll('[data-rate]').forEach(function(x){
+        x.setAttribute('aria-pressed',x===b?'true':'false');
+      });
+      if(state.mode==='mp3'&&state.current>=0){
+        /* No MP3 a velocidade muda na hora, sem recomeçar */
+        chapters[state.current].audio.playbackRate=state.rate;
+      }else if(state.playing&&!state.paused){
+        state.token++;cancelIfBusy();speakChunk();
+      }else if(state.paused)state.restartOnResume=true;
+      refreshUI();
+    });
+  });
+  var apAuto=player.querySelector('#apAuto');
+  apAuto.addEventListener('click',function(){
+    state.autoNext=!state.autoNext;
+    apAuto.setAttribute('aria-pressed',state.autoNext?'true':'false');
+    apAuto.textContent='Próximo capítulo automático: '+(state.autoNext?'ligado':'desligado');
+  });
+  window.addEventListener('pagehide',function(){if(supported)window.speechSynthesis.cancel();});
 })();
 </script>
 </body>
